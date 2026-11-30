@@ -488,7 +488,7 @@ export default function Header() {
           </div>
 
           {/* Mobile: Contact + Phone CTA + Theme Toggle + Menu button */}
-          <div className="flex xl:hidden items-center gap-1 min-[375px]:gap-2 sm:gap-3">
+          <div className="flex xl:hidden items-center gap-1.5 min-[375px]:gap-2 sm:gap-3 flex-shrink-0 ml-2">
             {/* Bouton Contact Mobile - Enveloppe */}
             <Link
               href="/#contact"
@@ -525,12 +525,15 @@ export default function Header() {
               <MoonIcon />
             </button>
 
-            <LanguageSwitcher compact />
-            
+            {/* Drapeaux : dans la barre seulement à partir de 640px, sinon dans le menu burger */}
+            <div className="hidden sm:block">
+              <LanguageSwitcher compact />
+            </div>
+
             {/* Mobile menu button - Style ligne claire */}
             <button
               type="button"
-              className="p-1.5 sm:p-2 rounded-lg transition-colors"
+              className="p-1.5 sm:p-2 rounded-lg transition-colors flex-shrink-0"
               style={{ color: onDarkSection ? '#E8DCC4' : '#2B5B8A' }}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? t('closeMenu') : t('openMenu')}
@@ -567,6 +570,11 @@ export default function Header() {
               ))}
             </div>
             
+            {/* Langues (mobile uniquement, sous 640px) */}
+            <div className="sm:hidden mt-4 pt-4 border-t-2 border-primary/10 flex justify-center">
+              <LanguageSwitcher />
+            </div>
+
             {/* CTA Mobile */}
             <div className="mt-6 pt-6 border-t-2 border-primary/10">
               <button
