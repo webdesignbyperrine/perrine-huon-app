@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { PROJECT_TYPES } from '@/lib/project-types';
 import { revalidatePortfolio } from '@/app/admin/projects/actions';
 import ImageUploader from '@/components/admin/ImageUploader';
 import ImageCropper, { CropSettings } from '@/components/admin/ImageCropper';
@@ -26,18 +27,7 @@ type UploadedImage = {
   is_main?: boolean;
 };
 
-const PROJECT_TYPES = [
-  { value: '', label: 'Sélectionner un type' },
-  { value: 'Site vitrine', label: 'Site vitrine' },
-  { value: 'Site multi-pages', label: 'Site multi-pages' },
-  { value: 'SaaS / Application web', label: 'SaaS / Application web' },
-  { value: 'E-commerce', label: 'E-commerce' },
-  { value: 'Landing page', label: 'Landing page' },
-  { value: 'Refonte de site', label: 'Refonte de site' },
-  { value: 'CRM - Logiciel de gestion', label: 'CRM - Logiciel de gestion' },
-  { value: 'Référencement naturel - SEO/GEO', label: 'Référencement naturel - SEO/GEO' },
-  { value: 'Autre', label: 'Autre' },
-];
+
 
 export default function NewProjectPage() {
   const router = useRouter();
