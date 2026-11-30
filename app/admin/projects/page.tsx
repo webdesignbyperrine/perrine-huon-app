@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
 import { createClient } from '@/lib/supabase/client';
+import { revalidatePortfolio } from './actions';
 import {
   DndContext,
   closestCenter,
@@ -151,6 +152,7 @@ export default function AdminProjectsPage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'published' | 'draft'>('all');
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -185,7 +187,8 @@ export default function AdminProjectsPage() {
       query = query.eq('published', false);
     }
 
-    const { data } = await query;
+    const { data, error: loadError } = await query;
+    if (loadError) setError('Impossible de charger les projets : ' + loadError.message);
     setProjects(data || []);
     setLoading(false);
   }
@@ -203,30 +206,39 @@ export default function AdminProjectsPage() {
     // Sauvegarde de l'ordre en base
     setSaving(true);
     const supabase = createClient();
-    await Promise.all(
-      reordered.map((p, index) =>
-        supabase
-          .from('projects')
-          .update({ sort_order: index })
-          .eq('id', p.id)
-      )
-    );
-    setSaving(false);
+    setError('');
+    try {
+      const results = await Promise.all(
+        reordered.map((p, index) => supabase.from('projects').update({ sort_order: index }).eq('id', p.id))
+      );
+      const failed = results.find(result => result.error);
+      if (failed?.error) throw failed.error;
+      await revalidatePortfolio();
+    } catch {
+      setError('Impossible d’enregistrer ou d’actualiser l’ordre des projets. Réessayez.');
+    } finally {
+      setSaving(false);
+    }
   }, [projects]);
 
   async function togglePublished(id: string, currentStatus: boolean) {
     const supabase = createClient();
-    await supabase
-      .from('projects')
-      .update({ published: !currentStatus })
-      .eq('id', id);
+    setError('');
+    const { error: updateError } = await supabase.from('projects').update({ published: !currentStatus }).eq('id', id);
+    if (updateError) { setError(updateError.message); return; }
+    try { await revalidatePortfolio(); }
+    catch { setError('Statut enregistré, mais l’actualisation du site a échoué.'); }
     fetchProjects();
   }
 
   async function deleteProject(id: string) {
     if (!confirm('Êtes-vous sûr de vouloir supprimer ce projet ?')) return;
     const supabase = createClient();
-    await supabase.from('projects').delete().eq('id', id);
+    setError('');
+    const { error: deleteError } = await supabase.from('projects').delete().eq('id', id);
+    if (deleteError) { setError(deleteError.message); return; }
+    try { await revalidatePortfolio(); }
+    catch { setError('Projet supprimé, mais l’actualisation du site a échoué.'); }
     fetchProjects();
   }
 
@@ -272,6 +284,8 @@ export default function AdminProjectsPage() {
               </Link>
             </div>
           </div>
+
+          {error && <p role="alert" className="mb-6 rounded-lg bg-red-500/10 p-4 text-red-300">{error}</p>}
 
           {/* Filtres */}
           <div className="flex gap-4 mb-8">

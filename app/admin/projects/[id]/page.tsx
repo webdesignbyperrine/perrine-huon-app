@@ -3,6 +3,7 @@
 import { useEffect, useState, use } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { revalidatePortfolio } from '@/app/admin/projects/actions';
 import ImageUploader from '@/components/admin/ImageUploader';
 import ImageCropper, { CropSettings } from '@/components/admin/ImageCropper';
 import {
@@ -107,7 +108,7 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
           id: item.media_assets.id,
           url: item.media_assets.file_url,
           file_name: item.media_assets.file_name,
-          file_size: item.media_assets.file_size,
+          file_size: item.media_assets.file_size ?? 0,
           is_main: item.is_main,
         }));
         
@@ -172,6 +173,13 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
       }
     }
 
+    try {
+      await revalidatePortfolio();
+    } catch {
+      setError('Projet enregistré, mais l’actualisation du site a échoué. Réessayez d’enregistrer.');
+      setSaving(false);
+      return;
+    }
     router.push('/admin/projects');
   }
 
@@ -214,7 +222,9 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
             label="Type de projet"
             value={project.location || ''}
             onChange={(e) => updateField('location', e.target.value)}
-            options={PROJECT_TYPES}
+            options={project.location && !PROJECT_TYPES.some(option => option.value === project.location)
+              ? [...PROJECT_TYPES, { value: project.location, label: project.location }]
+              : PROJECT_TYPES}
             tooltip={"Affiché comme badge en haut du hero (ex : \"Site vitrine\") et dans la grille d'infos sous \"Catégorie\"."}
           />
         </div>

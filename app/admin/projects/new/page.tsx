@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { revalidatePortfolio } from '@/app/admin/projects/actions';
 import ImageUploader from '@/components/admin/ImageUploader';
 import ImageCropper, { CropSettings } from '@/components/admin/ImageCropper';
 import { generateSlug } from '@/lib/utils';
@@ -110,6 +111,12 @@ export default function NewProjectPage() {
       }
     }
 
+    try {
+      await revalidatePortfolio();
+    } catch {
+      router.push(`/admin/projects/${project.id}`);
+      return;
+    }
     router.push('/admin/projects');
   }
 

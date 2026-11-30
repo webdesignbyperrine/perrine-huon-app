@@ -8,7 +8,6 @@ import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import LaptopMockup from '@/components/LaptopMockup';
 import { useTranslations, useLocale } from 'next-intl';
 import { getLocalizedField } from '@/lib/i18n-helpers';
-import { STATIC_PORTFOLIO_PROJECTS } from '@/lib/static-portfolio';
 
 export default function PortfolioPage() {
   const t = useTranslations('portfolio-page');
@@ -38,35 +37,8 @@ export default function PortfolioPage() {
     fetchProjects();
   }, []);
 
-  // "Pillar" portfolio cases stored in code (lib/static-portfolio.ts) so the
-  // portfolio page is never empty even before Supabase is populated. If a
-  // Supabase row exists for a given slug, the Supabase version wins, unless
-  // the static case is flagged `overrides_database` (it then takes the row's place).
-  const supabaseSlugs = new Set(projects.map((p) => p.slug));
-  const toCard = (p: (typeof STATIC_PORTFOLIO_PROJECTS)[number]) => ({
-    id: p.id,
-    title: p.title,
-    slug: p.slug,
-    short_description: p.short_description,
-    seo_city: p.seo_city,
-    featured_image: p.featured_image,
-    created_at: p.created_at,
-  });
-  const staticBySlug = new Map(STATIC_PORTFOLIO_PROJECTS.map((p) => [p.slug, p]));
-
-  const supabaseHasTranslations =
-    locale === 'fr' || (projects.length > 0 && `title_${locale}` in projects[0]);
-  // Les projets Supabase arrivent déjà triés par sort_order + created_at.
-  const dbProjects = (supabaseHasTranslations ? projects : []).map((p) => {
-    const s = staticBySlug.get(p.slug);
-    return s?.overrides_database ? toCard(s) : p;
-  });
-  const shownSlugs = new Set(dbProjects.map((p) => p.slug));
-  // Les projets statiques sont placés à la suite.
-  const staticProjects = STATIC_PORTFOLIO_PROJECTS.filter(
-    (p) => !shownSlugs.has(p.slug) && (p.overrides_database || !supabaseSlugs.has(p.slug)),
-  ).map(toCard);
-  const displayProjects = [...dbProjects, ...staticProjects];
+  // The CMS controls content, publication and order for every project.
+  const displayProjects = projects;
 
 
   return (
@@ -112,7 +84,7 @@ export default function PortfolioPage() {
           </div>
         ) : (
           <div ref={gridRef} className="grid sm:grid-cols-2 gap-6 lg:gap-8">
-            {displayProjects.map((project: any, index) => (
+            {displayProjects.map((project, index) => (
               <Link
                 key={project.id}
                 href={`/portfolio/${project.slug}`}

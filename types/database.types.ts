@@ -32,6 +32,10 @@ export type Project = {
   long_description: string | null;
   featured_image: string | null;
   image_crop: ImageCropSettings | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  seo_city?: string | null;
+  portfolio_details?: import('@/lib/portfolio-case-study').PortfolioCaseStudyDetails | null;
   published: boolean;
   created_at: string;
 };

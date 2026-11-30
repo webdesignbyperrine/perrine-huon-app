@@ -1,13 +1,7 @@
 /**
- * Projets de portfolio servis en statique (depuis le code, pas Supabase).
- *
- * Pourquoi en statique ?
- * - Indexables immédiatement, sans dépendance au CMS
- * - Versionnés en git (revue, rollback faciles)
- * - JSON-LD CreativeWork générable depuis ces données
- *
- * Convention : si un projet portant le même slug existe en base Supabase,
- * la version Supabase prend la priorité (cf. listing/portfolio merge).
+ * Historical portfolio seed, imported by migration 20261130151442.
+ * Public pages and the admin now read projects exclusively from Supabase.
+ * Add or edit projects in the admin; this file is kept as the migration source.
  */
 
 export type StaticPortfolioProject = {

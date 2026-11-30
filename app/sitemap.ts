@@ -4,7 +4,6 @@ import { getAllServiceSlugs } from '@/lib/services-data'
 import { getAllLocationSlugs } from '@/lib/locations-data'
 import { getAllProfessionSlugs } from '@/lib/professions-data'
 import { STATIC_BLOG_POSTS } from '@/lib/static-blog-posts'
-import { STATIC_PORTFOLIO_PROJECTS } from '@/lib/static-portfolio'
 import { locales } from '@/i18n/config'
 
 // Cached sitemap, regenerated at most once a day (it reads published
@@ -122,22 +121,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .select('slug, updated_at')
     .eq('published', true)
   
-  const supabaseProjectSlugs = new Set((projects || []).map((p) => p.slug))
   const projectPages: MetadataRoute.Sitemap = (projects || []).map((project) => ({
     ...multilingualUrl(baseUrl, `/portfolio/${project.slug}`),
     lastModified: project.updated_at ? new Date(project.updated_at) : new Date(),
     changeFrequency: 'monthly' as const,
     priority: 0.8,
   }))
-
-  const staticProjectPages: MetadataRoute.Sitemap = STATIC_PORTFOLIO_PROJECTS
-    .filter((p) => !supabaseProjectSlugs.has(p.slug))
-    .map((p) => ({
-      ...multilingualUrl(baseUrl, `/portfolio/${p.slug}`),
-      lastModified: new Date(p.published_at),
-      changeFrequency: 'monthly' as const,
-      priority: 0.85,
-    }))
 
   // Blog pages with multilingual URLs
   const { data: posts } = await supabase
@@ -168,7 +157,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...locationPages,
     ...professionPages,
     ...projectPages,
-    ...staticProjectPages,
     ...blogPages,
     ...staticBlogPages,
   ]

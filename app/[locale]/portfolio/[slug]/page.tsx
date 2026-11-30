@@ -9,11 +9,7 @@ import { BreadcrumbJsonLd } from '@/components/JsonLd';
 import type { ProjectMedia } from '@/types/database.types';
 import { getLocalizedField } from '@/lib/i18n-helpers';
 import type { Locale } from '@/i18n/config';
-import {
-  STATIC_PORTFOLIO_PROJECTS,
-  getStaticPortfolioProject,
-  type StaticPortfolioProject,
-} from '@/lib/static-portfolio';
+import { getPortfolioCaseStudy } from '@/lib/portfolio-case-study';
 
 // Type pour les médias tels qu'ils sont stockés dans Supabase
 type MediaAssetDB = {
@@ -33,8 +29,7 @@ type ProjectMediaWithMedia = ProjectMedia & {
 // at most once a day instead of being rendered on every request.
 export const revalidate = 86400;
 
-// Génération statique des paramètres pour toutes les pages de projets,
-// y compris les études de cas "pillar" stockées en code.
+// Generate routes only for projects published in the CMS.
 export async function generateStaticParams() {
   const supabase = createStaticClient();
   const { data: projects } = await supabase
@@ -42,12 +37,7 @@ export async function generateStaticParams() {
     .select('slug')
     .eq('published', true);
 
-  const supabaseSlugs = (projects || []).map((p) => p.slug);
-  const staticSlugs = STATIC_PORTFOLIO_PROJECTS.map((p) => p.slug).filter(
-    (slug) => !supabaseSlugs.includes(slug),
-  );
-
-  return [...supabaseSlugs, ...staticSlugs].map((slug) => ({ slug }));
+  return (projects || []).map(({ slug }) => ({ slug }));
 }
 
 // Métadonnées SEO dynamiques
@@ -63,32 +53,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     .eq('published', true)
     .single();
 
-  // Une fiche en code marquée overrides_database remplace la fiche Supabase.
-  const dbProject = getStaticPortfolioProject(slug)?.overrides_database ? null : dbRow;
-  const staticProject = !dbProject ? getStaticPortfolioProject(slug) : undefined;
+  const dbProject = dbRow;
+  if (!dbProject) return { title: t('notFound') };
 
-  if (!dbProject && !staticProject) {
-    return {
-      title: t('notFound'),
-    };
-  }
-
-  const projectTitle = dbProject
-    ? getLocalizedField(dbProject, 'title', locale as Locale)
-    : staticProject!.title;
-  const projectImage = dbProject
-    ? (dbProject as { main_image_url?: string }).main_image_url
-    : staticProject!.featured_image;
-  const seoTitleRaw = dbProject
-    ? getLocalizedField(dbProject, 'seo_title', locale as Locale)
-    : staticProject!.seo_title;
-  const seoDescriptionRaw = dbProject
-    ? getLocalizedField(dbProject, 'seo_description', locale as Locale) ||
-      getLocalizedField(dbProject, 'short_description', locale as Locale)
-    : staticProject!.seo_description || staticProject!.short_description;
-  const seoCity = dbProject
-    ? (dbProject as { seo_city?: string }).seo_city
-    : staticProject!.seo_city;
+  const projectTitle = getLocalizedField(dbProject, 'title', locale as Locale);
+  const projectImage = dbProject.featured_image;
+  const seoTitleRaw = getLocalizedField(dbProject, 'seo_title', locale as Locale);
+  const seoDescriptionRaw = getLocalizedField(dbProject, 'seo_description', locale as Locale) ||
+    getLocalizedField(dbProject, 'short_description', locale as Locale);
+  const seoCity = dbProject.seo_city;
 
   const title = seoTitleRaw || `${projectTitle} | Portfolio Perrine Huon`;
   const description = seoDescriptionRaw || t('metadataFallback', { title: projectTitle });
@@ -141,47 +114,24 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
     .order('sort_order', { referencedTable: 'project_media', ascending: true })
     .single();
 
-  // Une fiche en code marquée overrides_database remplace la fiche Supabase.
-  const dbProject = getStaticPortfolioProject(slug)?.overrides_database ? null : dbRow;
+  const dbProject = dbRow;
+  if (!dbProject) notFound();
 
-  // Fallback sur les études de cas "pillar" stockées en code (lib/static-portfolio.ts).
-  const staticProject: StaticPortfolioProject | undefined = dbProject ? undefined : getStaticPortfolioProject(slug);
-
-  if (!dbProject && !staticProject) {
-    notFound();
-  }
-
-  const isStatic = !dbProject && !!staticProject;
-
-  // Extraire les images du projet et les transformer pour le carousel.
-  const projectImages = isStatic
-    ? (staticProject!.gallery || []).map((url, idx) => ({
-        id: `${staticProject!.id}-${idx}`,
-        url,
-        alt_text: staticProject!.title,
-      }))
-    : ((dbProject as { project_media?: ProjectMediaWithMedia[] }).project_media || [])
-        .filter((pm) => pm.media_assets && pm.media_assets.file_url)
-        .map((pm) => ({
-          id: pm.media_assets.id,
-          url: pm.media_assets.file_url,
-          alt_text: pm.media_assets.alt_text,
-        }));
-
-  const projectTitle = isStatic
-    ? staticProject!.title
-    : getLocalizedField(dbProject!, 'title', locale as Locale);
-  const projectShortDescription = isStatic
-    ? staticProject!.short_description
-    : getLocalizedField(dbProject!, 'short_description', locale as Locale);
-  const projectLongDescription = isStatic
-    ? staticProject!.long_description
-    : getLocalizedField(dbProject!, 'long_description', locale as Locale);
-  const projectClient = isStatic ? staticProject!.client : (dbProject as { client?: string }).client;
-  const projectLocation = isStatic
-    ? staticProject!.location
-    : (dbProject as { location?: string }).location;
-  const projectYear = isStatic ? staticProject!.year : (dbProject as { year?: number }).year;
+  // Rich case-study sections are stored in the CMS alongside the editable fields.
+  const caseStudy = getPortfolioCaseStudy(dbProject, locale as Locale);
+  const projectImages = ((dbProject as { project_media?: ProjectMediaWithMedia[] }).project_media || [])
+    .filter((pm) => pm.media_assets && pm.media_assets.file_url)
+    .map((pm) => ({
+      id: pm.media_assets.id,
+      url: pm.media_assets.file_url,
+      alt_text: pm.media_assets.alt_text,
+    }));
+  const projectTitle = getLocalizedField(dbProject, 'title', locale as Locale);
+  const projectShortDescription = getLocalizedField(dbProject, 'short_description', locale as Locale);
+  const projectLongDescription = getLocalizedField(dbProject, 'long_description', locale as Locale);
+  const projectClient = dbProject.client;
+  const projectLocation = dbProject.location;
+  const projectYear = dbProject.year;
 
   return (
     <div className="min-h-screen bg-paper-light grain-overlay">
@@ -193,20 +143,20 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         ]}
       />
       {/* CreativeWork JSON-LD pour les études de cas portfolio (GEO + rich results). */}
-      {isStatic && (
+      {caseStudy && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'CreativeWork',
-              name: staticProject!.title,
-              headline: staticProject!.seo_title || `${staticProject!.title} | Portfolio Perrine Huon`,
-              description: staticProject!.seo_description || staticProject!.short_description,
-              image: staticProject!.featured_image,
+              name: caseStudy.title,
+              headline: caseStudy.seo_title || `${caseStudy.title} | Portfolio Perrine Huon`,
+              description: caseStudy.seo_description || caseStudy.short_description,
+              image: caseStudy.featured_image,
               url: `https://www.perrinehuon.com/portfolio/${slug}`,
-              datePublished: staticProject!.published_at,
-              dateCreated: staticProject!.created_at,
+              datePublished: caseStudy.published_at,
+              dateCreated: caseStudy.created_at,
               author: {
                 '@type': 'Person',
                 name: 'Perrine Huon',
@@ -216,30 +166,30 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                 '@type': 'Person',
                 name: 'Perrine Huon',
               },
-              keywords: staticProject!.keywords?.join(', '),
-              genre: staticProject!.location,
-              about: staticProject!.stack?.join(', '),
-              ...(staticProject!.video
+              keywords: caseStudy.keywords?.join(', '),
+              genre: caseStudy.location,
+              about: caseStudy.stack?.join(', '),
+              ...(caseStudy.video
                 ? {
                     video: {
                       '@type': 'VideoObject',
-                      name: staticProject!.video.title,
-                      description: staticProject!.seo_description || staticProject!.short_description,
-                      thumbnailUrl: `https://www.perrinehuon.com${staticProject!.video.poster}`,
-                      contentUrl: `https://www.perrinehuon.com${staticProject!.video.src}`,
-                      uploadDate: staticProject!.published_at,
-                      duration: staticProject!.video.duration,
+                      name: caseStudy.video.title,
+                      description: caseStudy.seo_description || caseStudy.short_description,
+                      thumbnailUrl: `https://www.perrinehuon.com${caseStudy.video.poster}`,
+                      contentUrl: `https://www.perrinehuon.com${caseStudy.video.src}`,
+                      uploadDate: caseStudy.published_at,
+                      duration: caseStudy.video.duration,
                     },
                   }
                 : {}),
-              ...(staticProject!.testimonial
+              ...(caseStudy.testimonial
                 ? {
                     review: {
                       '@type': 'Review',
-                      reviewBody: staticProject!.testimonial.quote,
+                      reviewBody: caseStudy.testimonial.quote,
                       author: {
                         '@type': 'Person',
-                        name: staticProject!.testimonial.author,
+                        name: caseStudy.testimonial.author,
                       },
                       reviewRating: {
                         '@type': 'Rating',
@@ -319,7 +269,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
       </section>
 
       {/* Vidéo de démonstration (statique uniquement) */}
-      {isStatic && staticProject!.video && (
+      {caseStudy && caseStudy.video && (
         <section className="pt-12 lg:pt-16">
           <div className="container mx-auto px-4 max-w-5xl">
             <h2 className="text-3xl lg:text-4xl font-bold text-primary mb-8 text-center">
@@ -328,10 +278,10 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             <div className="overflow-hidden rounded-sketch-xl border-2 border-primary/10 bg-black shadow-lg">
               <video
                 className="block w-full aspect-video"
-                src={staticProject!.video.src}
-                poster={staticProject!.video.poster}
-                title={staticProject!.video.title}
-                aria-label={staticProject!.video.title}
+                src={caseStudy.video.src}
+                poster={caseStudy.video.poster}
+                title={caseStudy.video.title}
+                aria-label={caseStudy.video.title}
                 autoPlay
                 muted
                 loop
@@ -373,14 +323,14 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
       </section>
 
       {/* Stack technique (statique uniquement) */}
-      {isStatic && staticProject!.stack.length > 0 && (
+      {caseStudy && caseStudy.stack.length > 0 && (
         <section className="py-8 lg:py-12">
           <div className="container mx-auto px-4 max-w-5xl">
             <h2 className="text-2xl lg:text-3xl font-bold text-primary mb-6 text-center">
               Stack technique
             </h2>
             <div className="flex flex-wrap justify-center gap-3">
-              {staticProject!.stack.map((tech) => (
+              {caseStudy.stack.map((tech) => (
                 <span
                   key={tech}
                   className="px-4 py-2 border-2 border-primary/15 rounded-full text-primary/80 text-sm font-medium bg-paper hover:border-primary/30 transition-colors"
@@ -394,14 +344,14 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
       )}
 
       {/* Résultats chiffrés (statique uniquement) — gold mine pour le GEO. */}
-      {isStatic && staticProject!.results.length > 0 && (
+      {caseStudy && caseStudy.results.length > 0 && (
         <section className="py-12 lg:py-16">
           <div className="container mx-auto px-4 max-w-5xl">
             <h2 className="text-3xl lg:text-4xl font-bold text-primary mb-8 text-center">
               Résultats chiffrés
             </h2>
             <div className="grid md:grid-cols-2 gap-6">
-              {staticProject!.results.map((result, idx) => (
+              {caseStudy.results.map((result, idx) => (
                 <div
                   key={idx}
                   className="bg-paper border-2 border-primary/10 p-6 rounded-sketch-lg flex items-start gap-4"
@@ -446,16 +396,16 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
       )}
 
       {/* Témoignage client (statique uniquement) — E-E-A-T. */}
-      {isStatic && staticProject!.testimonial && (
+      {caseStudy && caseStudy.testimonial && (
         <section className="py-16 lg:py-20">
           <div className="container mx-auto px-4 max-w-3xl">
             <blockquote className="bg-paper border-l-4 border-accent pl-8 pr-6 py-8 rounded-sketch-lg">
               <p className="text-2xl lg:text-3xl text-primary leading-relaxed font-medium italic mb-6">
-                « {staticProject!.testimonial.quote} »
+                « {caseStudy.testimonial.quote} »
               </p>
               <footer className="text-primary/70">
-                <span className="font-bold text-primary">{staticProject!.testimonial.author}</span>
-                <span className="block text-sm mt-1">{staticProject!.testimonial.role}</span>
+                <span className="font-bold text-primary">{caseStudy.testimonial.author}</span>
+                <span className="block text-sm mt-1">{caseStudy.testimonial.role}</span>
               </footer>
             </blockquote>
           </div>
