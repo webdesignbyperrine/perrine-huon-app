@@ -59,7 +59,7 @@ export const STATIC_PORTFOLIO_PROJECTS: StaticPortfolioProject[] = [
     id: 'static-coworkmeet',
     slug: 'coworkmeet',
     title: 'CoworkMeet',
-    client: 'CoworkMeet (projet personnel)',
+    client: 'CoworkMeet',
     location: 'Plateforme communautaire',
     year: 2025,
     short_description:
@@ -248,7 +248,7 @@ Un outil de conversion qui transforme l'entretien commercial en expérience mém
     id: 'static-nestor',
     slug: 'nestor',
     title: 'Nestor',
-    client: 'Perrine Huon (outil personnel)',
+    client: 'Perrine Huon',
     location: 'Agent IA sur mesure',
     year: 2026,
     short_description:

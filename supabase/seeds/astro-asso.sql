@@ -12,7 +12,7 @@ BEGIN
     RETURN;
   END IF;
   INSERT INTO public.projects (slug, title, client, location, year, short_description, long_description, featured_image, seo_title, seo_description, seo_city, portfolio_details, published, sort_order)
-  VALUES ('astro-asso', 'Astro Asso : Justine, employée IA', 'Astro Asso (projet personnel)', 'Agent IA', 2026, 'Une maison associative à explorer comme un jeu d’aventure. Justine, employée IA, guide le visiteur à travers dix situations concrètes, avec des objets interactifs et des outils sur mesure.', '🎯 Vue d''ensemble
+  VALUES ('astro-asso', 'Astro Asso : Justine, employée IA', 'Astro Asso', 'Agent IA', 2026, 'Une maison associative à explorer comme un jeu d’aventure. Justine, employée IA, guide le visiteur à travers dix situations concrètes, avec des objets interactifs et des outils sur mesure.', '🎯 Vue d''ensemble
 Astro Asso présente les outils sur mesure destinés aux associations à travers une maison miniature que l''on explore au défilement. Justine, employée IA et personnage guide, accompagne la visite. Chaque scène part d''une situation concrète : trois listes d''adhérents différentes, des accès perdus au changement de bureau, des cotisations à vérifier ou un planning de bénévoles éparpillé.
 
 🎨 Approche créative
