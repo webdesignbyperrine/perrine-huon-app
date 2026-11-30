@@ -102,6 +102,75 @@ Résultats : 176 utilisateurs actifs, 57 sessions de coworking organisées, 263 
     published_at: '2025-12-01T08:00:00Z',
     created_at: '2025-12-01T08:00:00Z',
   },
+  {
+    id: 'static-alto-connect',
+    slug: 'alto-connect',
+    title: 'alto-connect',
+    client: 'Altoriane (outil interne)',
+    location: 'Application web sur mesure',
+    year: 2026,
+    short_description:
+      "Conception et développement d'alto-connect, le CRM d'Altoriane : prospection, relations clients, agenda et gestion réunis dans un classeur à intercalaires, avec Altovéo pour guide.",
+    long_description: `🎯 Vue d'ensemble
+alto-connect est l'outil de travail quotidien d'Altoriane. J'ai conçu et développé une application qui remplace une pile d'outils éparpillés : la prospection, les relations clients, les propositions, l'agenda, la communication et le suivi des automatisations vivent au même endroit. Le point de départ est simple : chaque matin, savoir quoi faire, dans quel ordre, et le cocher.
+
+📒 Un classeur plutôt qu'un tableau de bord
+J'ai fait le choix inverse des CRM habituels : pas de grilles de cartes ni de graphiques partout, mais un classeur à huit intercalaires colorés (Aujourd'hui, Tâches, Agenda, Prospection, Communication, Relations, Gestion, Régie). La typographie fait la structure : titres énormes et serrés, traits d'encre, formes découpées comme du papier. Chaque intercalaire a sa couleur, et la page prend la teinte de l'onglet ouvert.
+
+✅ La quête du jour
+L'accueil ne montre que les cinq prochaines tâches, la première en grand. Un clic sur « C'est fait » pose un tampon, et une carte du jour se remplit au fil des tâches terminées. Derrière, une file unique et réordonnable : Altovéo range chaque nouvelle tâche dans son domaine dès la saisie (prospection, relations, gestion, perso…), et un clic suffit pour la déplacer.
+
+👤 Altovéo, la mascotte qui parle
+La mascotte d'Altoriane devient la voix de l'application. Elle commente chaque écran en une phrase, au ton sec et un peu moqueur, change de pose selon l'intercalaire et signe les notifications. Une façon de rendre l'outil vivant sans ajouter de bruit.
+
+📅 Un agenda branché sur Google Agenda
+L'agenda lit et écrit directement dans Google Agenda. On glisse une tâche sur un créneau pour la bloquer, les chevauchements sont refusés, et un bouton propose trois créneaux libres à coller dans un mail. La connexion à Google se fait sans aucune clé stockée, par fédération d'identité entre l'hébergement et Google Cloud.
+
+🤝 Prospection et relations
+Fiches entreprises au gabarit commun, tri des demandes entrantes carte par carte, campagnes avec leur séquence de relances, affaires en colonnes que l'on fait glisser jusqu'à « Gagnée », propositions présentées en document prêt à envoyer. Les clients sont triés par oubli : ceux qui n'ont pas eu de nouvelles depuis longtemps remontent en haut.
+
+📱 Pensé pour le pouce
+Sur téléphone, les intercalaires deviennent une barre en bas de l'écran, les boutons font au moins 44 pixels et les titres s'adaptent pour qu'aucun mot ne soit coupé.
+
+🔒 Sécurité et fiabilité
+Une seule propriétaire, et la base de données le garantit : sécurité ligne par ligne sur toutes les tables, chaque action serveur vérifie l'appelant, en-têtes de sécurité, audit complet avant la mise en ligne. Plus de 270 tests automatisés accompagnent le code.
+
+✨ Résultat
+Un outil métier qui a une vraie personnalité de marque, cohérent avec l'univers d'Altoriane, et qui transforme une journée de travail en une liste claire à cocher.
+
+Les captures utilisent des entreprises et des personnes fictives.`,
+    featured_image: '/images/portfolio/alto-connect/alto-connect-quete-du-jour.webp',
+    gallery: [
+      '/images/portfolio/alto-connect/alto-connect-quete-du-jour.webp',
+      '/images/portfolio/alto-connect/alto-connect-agenda.webp',
+      '/images/portfolio/alto-connect/alto-connect-affaires-kanban.webp',
+      '/images/portfolio/alto-connect/alto-connect-fiche-prospect.webp',
+      '/images/portfolio/alto-connect/alto-connect-campagne.webp',
+      '/images/portfolio/alto-connect/alto-connect-propositions.webp',
+      '/images/portfolio/alto-connect/alto-connect-prospects.webp',
+      '/images/portfolio/alto-connect/alto-connect-taches.webp',
+    ],
+    stack: ['Next.js 16', 'React 19', 'TypeScript', 'Supabase', 'Tailwind CSS', 'API Google Calendar', 'Vercel'],
+    results: [
+      '8 espaces de travail réunis dans un seul outil',
+      'Agenda Google synchronisé sans clé stockée',
+      'Plus de 270 tests automatisés',
+      'Version mobile utilisable au pouce',
+    ],
+    keywords: [
+      'CRM sur mesure',
+      'application web métier',
+      'développement Next.js Supabase',
+      'outil de prospection sur mesure',
+      'design produit application',
+    ],
+    seo_title: 'alto-connect, le CRM sur mesure d\'Altoriane | Portfolio Perrine Huon',
+    seo_description:
+      "Étude de cas : conception et développement d'alto-connect, un CRM sur mesure en Next.js et Supabase, avec une interface en classeur, un agenda Google intégré et une mascotte qui guide la journée.",
+    seo_city: 'France',
+    published_at: '2026-11-30T08:00:00Z',
+    created_at: '2026-11-30T08:00:00Z',
+  },
 ];
 
 export function getStaticPortfolioProject(slug: string): StaticPortfolioProject | undefined {
