@@ -40,25 +40,32 @@ export default function PortfolioPage() {
 
   // "Pillar" portfolio cases stored in code (lib/static-portfolio.ts) so the
   // portfolio page is never empty even before Supabase is populated. If a
-  // Supabase row exists for a given slug, the Supabase version wins.
+  // Supabase row exists for a given slug, the Supabase version wins, unless
+  // the static case is flagged `overrides_database` (it then takes the row's place).
   const supabaseSlugs = new Set(projects.map((p) => p.slug));
-  const staticProjects = STATIC_PORTFOLIO_PROJECTS.filter((p) => !supabaseSlugs.has(p.slug)).map(
-    (p) => ({
-      id: p.id,
-      title: p.title,
-      slug: p.slug,
-      short_description: p.short_description,
-      seo_city: p.seo_city,
-      featured_image: p.featured_image,
-      created_at: p.created_at,
-    }),
-  );
+  const toCard = (p: (typeof STATIC_PORTFOLIO_PROJECTS)[number]) => ({
+    id: p.id,
+    title: p.title,
+    slug: p.slug,
+    short_description: p.short_description,
+    seo_city: p.seo_city,
+    featured_image: p.featured_image,
+    created_at: p.created_at,
+  });
+  const staticBySlug = new Map(STATIC_PORTFOLIO_PROJECTS.map((p) => [p.slug, p]));
 
   const supabaseHasTranslations =
     locale === 'fr' || (projects.length > 0 && `title_${locale}` in projects[0]);
-  const dbProjects = supabaseHasTranslations ? projects : [];
   // Les projets Supabase arrivent déjà triés par sort_order + created_at.
+  const dbProjects = (supabaseHasTranslations ? projects : []).map((p) => {
+    const s = staticBySlug.get(p.slug);
+    return s?.overrides_database ? toCard(s) : p;
+  });
+  const shownSlugs = new Set(dbProjects.map((p) => p.slug));
   // Les projets statiques sont placés à la suite.
+  const staticProjects = STATIC_PORTFOLIO_PROJECTS.filter(
+    (p) => !shownSlugs.has(p.slug) && (p.overrides_database || !supabaseSlugs.has(p.slug)),
+  ).map(toCard);
   const displayProjects = [...dbProjects, ...staticProjects];
 
 

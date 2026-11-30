@@ -56,13 +56,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: 'portfolio-detail' });
   const supabase = createStaticClient();
   
-  const { data: dbProject } = await supabase
+  const { data: dbRow } = await supabase
     .from('projects')
     .select('*')
     .eq('slug', slug)
     .eq('published', true)
     .single();
 
+  // Une fiche en code marquée overrides_database remplace la fiche Supabase.
+  const dbProject = getStaticPortfolioProject(slug)?.overrides_database ? null : dbRow;
   const staticProject = !dbProject ? getStaticPortfolioProject(slug) : undefined;
 
   if (!dbProject && !staticProject) {
@@ -120,7 +122,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   const supabase = createStaticClient();
 
   // Charger le projet depuis la base de données
-  const { data: dbProject } = await supabase
+  const { data: dbRow } = await supabase
     .from('projects')
     .select(`
       *,
@@ -138,6 +140,9 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
     .eq('published', true)
     .order('sort_order', { referencedTable: 'project_media', ascending: true })
     .single();
+
+  // Une fiche en code marquée overrides_database remplace la fiche Supabase.
+  const dbProject = getStaticPortfolioProject(slug)?.overrides_database ? null : dbRow;
 
   // Fallback sur les études de cas "pillar" stockées en code (lib/static-portfolio.ts).
   const staticProject: StaticPortfolioProject | undefined = dbProject ? undefined : getStaticPortfolioProject(slug);

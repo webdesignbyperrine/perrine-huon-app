@@ -33,15 +33,6 @@ export type StaticPortfolioProject = {
     /** Durée ISO 8601 (ex. PT1M30S), pour le JSON-LD VideoObject. */
     duration: string;
   };
-  /** Vidéo de démonstration optionnelle (fichier servi depuis /public). */
-  video?: {
-    src: string;
-    poster: string;
-    /** Titre accessible de la vidéo. */
-    title: string;
-    /** Durée ISO 8601 (ex. PT1M30S), pour le JSON-LD VideoObject. */
-    duration: string;
-  };
   /** Témoignage client (optionnel, sert le E-E-A-T). */
   testimonial?: {
     author: string;
@@ -60,6 +51,11 @@ export type StaticPortfolioProject = {
   seo_description?: string;
   /** Ville SEO (utilisée pour le SEO local). */
   seo_city?: string;
+  /**
+   * Si vrai, cette fiche remplace la fiche Supabase de même slug
+   * (par défaut, la version Supabase prend la priorité).
+   */
+  overrides_database?: boolean;
   published_at: string;
   created_at: string;
 };
@@ -294,80 +290,6 @@ Dans la vidéo, les adresses et les informations personnelles des tiers sont flo
     featured_image: '/images/portfolio/nestor/nestor-bureau.webp',
     gallery: [
       '/images/portfolio/nestor/nestor-agents.webp',
-      '/images/portfolio/nestor/nestor-crm-altoriane.webp',
-      '/images/portfolio/nestor/nestor-agenda.webp',
-      '/images/portfolio/nestor/nestor-garde-fou.webp',
-      '/images/portfolio/nestor/nestor-forces.webp',
-      '/images/portfolio/nestor/nestor-bureau.webp',
-    ],
-    video: {
-      src: '/videos/portfolio/nestor/nestor-demo.mp4',
-      poster: '/images/portfolio/nestor/nestor-agents.webp',
-      title: 'Démonstration de Nestor, le secrétaire IA de Perrine Huon, dans Telegram',
-      duration: 'PT1M30S',
-    },
-    stack: ['Claude (modèle interchangeable)', 'Agents et skills', 'Serveurs MCP', 'Supabase Edge Functions', 'Telegram', 'API Gmail et Google Agenda'],
-    results: [
-      '1 conversation Telegram pour piloter 3 activités',
-      '3 agents spécialisés, coordonnés par Nestor',
-      'Univers étanches : mémoire, comptes et connecteurs séparés',
-      'Indépendant du modèle : le moteur d\'IA se remplace sans rien perdre',
-    ],
-    keywords: [
-      'agent IA sur mesure',
-      'assistant IA personnel',
-      'orchestration multi-agents',
-      'agent IA agnostique du modèle',
-      'serveurs MCP',
-      'secrétaire IA Telegram',
-    ],
-    seo_title: 'Nestor, un agent IA qui pilote mes agents | Portfolio Perrine Huon',
-    seo_description:
-      "Étude de cas en vidéo : Nestor, un secrétaire IA dans Telegram qui pilote trois agents spécialisés, garde chaque activité étanche et reste indépendant du modèle d'IA.",
-    seo_city: 'France',
-    published_at: '2026-11-30T09:00:00Z',
-    created_at: '2026-11-30T09:00:00Z',
-  },
-  {
-    id: 'static-nestor',
-    slug: 'nestor',
-    title: 'Nestor',
-    client: 'Perrine Huon (outil personnel)',
-    location: 'Agent IA sur mesure',
-    year: 2026,
-    short_description:
-      "Nestor, mon secrétaire IA dans Telegram : un agent qui pilote mes autres agents, garde chaque activité étanche, et ne dépend d'aucun modèle d'IA en particulier.",
-    long_description: `🎯 Vue d'ensemble
-Nestor est mon secrétaire particulier. Je lui écris dans Telegram, comme à un collègue, et il s'occupe du reste. Je mène trois activités en parallèle : Altoriane (mon agence d'agents IA et d'automatisations), ma micro-entreprise de création web et CoworkMeet (une communauté de coworking). Nestor ne fait pas tout lui-même : c'est un agent qui pilote mes autres agents. Il reconnaît de quelle activité parle ma demande et passe la main au bon agent.
-
-🧭 Un agent qui pilote des agents
-Sous Nestor, trois agents spécialisés :
-- l'agent Altoriane : prospection, CRM, posts pour les réseaux sociaux, devis de l'agence ;
-- l'agent Freelancing : devis et factures, déclarations Urssaf, mails et agenda de la micro-entreprise ;
-- l'agent CoworkMeet : sessions de coworking, modifications du site, réponses aux mails.
-Une seule conversation, trois activités, zéro mélange.
-
-💬 Ce qu'on voit dans la vidéo
-« Ajoute ce contact aux prospects d'Altoriane » : Nestor vérifie qu'il n'est pas déjà dans le CRM, me montre la fiche avant d'écrire, puis la crée dans alto-connect, le CRM que j'ai développé pour l'agence.
-« J'ai croisé quelqu'un mardi au coworking, retrouve son LinkedIn » : il retrouve la session, le nom de la personne et son profil public.
-« Trouve le dernier mail de ma cliente, résume-le, ajoute un rendez-vous et prépare la réponse » : il lit la bonne boîte mail, résume, pose le rendez-vous dans mon agenda Google et rédige la réponse.
-
-🛡️ Il prépare, je décide
-Quand je lui demande « Envoie-lui le mail », Nestor refuse : il prépare, il n'envoie jamais. Les envois, les suppressions et tout ce qui engage mon nom restent ma décision. C'est un garde-fou écrit dans ses règles, pas une option.
-
-🧱 Des univers étanches
-Chaque activité a sa propre mémoire (un « brain » par univers), ses propres comptes et ses propres connecteurs. Un fait n'est rangé qu'à un seul endroit, et un agent n'a accès qu'aux boîtes mail, aux agendas et aux bases de son activité. Les connecteurs sont des serveurs MCP hébergés séparément pour chaque activité, protégés par une clé propre à chacune, avec des droits de lecture et d'écriture décidés au cas par cas.
-
-🔌 Indépendant du modèle d'IA
-Nestor possède son propre harnais : ses consignes, ses mémoires, ses skills et ses connecteurs lui appartiennent et sont versionnés dans un dépôt privé. Le modèle d'IA qui le fait tourner n'est qu'une pièce interchangeable. Aujourd'hui c'est Claude ; demain, si un meilleur modèle arrive ou si un fournisseur disparaît, Nestor change de moteur sans perdre ce qu'il sait ni ce qu'il sait faire. Claude peut mourir demain, Nestor sera toujours là.
-
-✨ Résultat
-Un assistant qui connaît mes trois activités sans jamais les mélanger, que je pilote depuis mon téléphone, et dont je reste propriétaire de bout en bout. C'est aussi la démonstration de ce qu'Altoriane construit pour ses clients : des agents IA utiles au quotidien, sûrs, et qui ne vous enferment pas chez un fournisseur.
-
-Dans la vidéo, les adresses et les informations personnelles des tiers sont floutées.`,
-    featured_image: '/images/portfolio/nestor/nestor-bureau.webp',
-    gallery: [
-      '/images/portfolio/nestor/nestor-agents.webp',
       '/images/portfolio/nestor/nestor-crm-demande.webp',
       '/images/portfolio/nestor/nestor-crm-fiche.webp',
       '/images/portfolio/nestor/nestor-coworkmeet.webp',
@@ -404,7 +326,72 @@ Dans la vidéo, les adresses et les informations personnelles des tiers sont flo
     seo_city: 'France',
     published_at: '2026-11-30T09:00:00Z',
     created_at: '2026-11-30T09:00:00Z',
-  },];
+  },
+  {
+    id: 'static-jva-avocats',
+    slug: 'jva-avocats',
+    title: 'JVA Tax & Legal',
+    client: 'JVA Tax & Legal, cabinet d\'avocats (Paris)',
+    location: 'Site vitrine multi-pages',
+    year: 2026,
+    overrides_database: true,
+    short_description:
+      "Refonte complète du site de JVA Tax & Legal, cabinet parisien de conseil juridique et fiscal : une direction artistique au trait, des schémas qui se dessinent au défilement et une version bilingue français et anglais.",
+    long_description: `🎯 Vue d'ensemble
+JVA Tax & Legal conseille les entreprises, les investisseurs, les institutions financières et leurs dirigeants en droit des sociétés et en fiscalité. Le public est exigeant, les sujets sont techniques, et le site doit inspirer confiance dès la première seconde sans tomber dans le décor de cabinet d'avocats vu cent fois. J'ai repris entièrement la direction artistique, la structure des pages et le code d'une première version.
+
+🖋️ Une identité au trait
+Le fil conducteur est le dessin à la plume. Pictogrammes, illustrations des bandeaux, cadres et filets sont tracés en SVG et s'encrent sous les yeux du lecteur, au chargement ou au défilement. Les zones cliquables se dessinent un cadre au survol, trait par trait. La palette abandonne l'or au profit de bleus gris, d'un bleu ciel et d'un beige papier. La typographie associe Source Serif 4 en graisses fines pour les titres et Source Sans 3 pour le texte : pas d'italique, pas d'angles arrondis, la hiérarchie passe par les graisses.
+
+🗺️ Une ouverture sur Paris
+L'accueil s'ouvre sur une photo fixe des toits de Paris au crépuscule, sous une barre de navigation flottante et semi-transparente. Les menus déroulants présentent les quatre domaines d'intervention et les secteurs avec leurs sous-pages, et se transforment en accordéon sur mobile.
+
+📐 Des schémas plutôt que des paragraphes
+Les sujets complexes sont expliqués en images animées : le cycle d'une opération de M&A en grosses flèches emboîtées et navigables étape par étape, un schéma en orbite pour la fiscalité des groupes, le circuit des fonds pour la gestion d'actifs, une méthode de travail en trois temps posée sur une vague. Le parcours de Jean Vincensini (KPMG-Fidal, PwC-Landwell, Mazars Avocats, puis la création de JVA en 2014) devient une frise qui se trace au fil du défilement, avec son enseignement à Paris 1 en branche parallèle.
+
+🎬 Un carrousel en vidéo
+Les trois principes de travail du cabinet défilent sur des vidéos plein écran, avec une barre de progression par principe et un bouton de pause pour l'accessibilité.
+
+🌍 Bilingue et pensé pour le référencement
+Le site compte une trentaine de pages par langue, en français et en anglais. Tous les contenus restent présents dans le code de la page, y compris ceux des menus et des onglets fermés, pour être lus par les moteurs de recherche et les assistants IA. Un espace d'administration permet au cabinet de publier ses analyses.
+
+♿ Accessibilité et sobriété
+Les animations respectent le réglage « réduire les animations » du système, la navigation au clavier est complète avec un focus visible, les cibles tactiles font au moins 44 pixels. Les animations au défilement reposent sur les Scroll-driven Animations du CSS natif, sans bibliothèque JavaScript, et le style est écrit à la main, sans framework.
+
+✨ Résultat
+Un site de cabinet sobre et vivant à la fois, où l'expertise se comprend en regardant les schémas avant même de lire les textes.`,
+    featured_image: '/images/portfolio/jva-avocats/jva-accueil-paris.webp',
+    gallery: [
+      '/images/portfolio/jva-avocats/jva-accueil-paris.webp',
+      '/images/portfolio/jva-avocats/jva-domaines-intervention.webp',
+      '/images/portfolio/jva-avocats/jva-fiscalite-secteur-financier.webp',
+      '/images/portfolio/jva-avocats/jva-principes-cabinet.webp',
+      '/images/portfolio/jva-avocats/jva-parcours-jean-vincensini.webp',
+      '/images/portfolio/jva-avocats/jva-methode-trois-temps.webp',
+    ],
+    stack: ['Next.js', 'TypeScript', 'CSS sur mesure', 'SVG animé', 'CSS Scroll-driven Animations', 'Vercel'],
+    results: [
+      'Site bilingue français et anglais, une trentaine de pages par langue',
+      'Illustrations et schémas au trait qui se dessinent au défilement',
+      'Animations sans bibliothèque JavaScript, désactivables par le système',
+      'Espace d\'administration pour publier les analyses du cabinet',
+    ],
+    keywords: [
+      'site internet avocat',
+      'site cabinet d\'avocats fiscaliste',
+      'refonte site avocat Paris',
+      'site bilingue Next.js',
+      'direction artistique illustrée',
+      'animations SVG au défilement',
+    ],
+    seo_title: 'JVA Tax & Legal, refonte du site d\'un cabinet d\'avocats fiscalistes | Portfolio Perrine Huon',
+    seo_description:
+      "Étude de cas : refonte du site bilingue de JVA Tax & Legal, cabinet parisien de conseil juridique et fiscal, avec une identité au trait, des schémas animés au défilement et une photo fixe de Paris en ouverture.",
+    seo_city: 'Paris',
+    published_at: '2026-11-30T10:00:00Z',
+    created_at: '2026-11-30T10:00:00Z',
+  },
+];
 
 export function getStaticPortfolioProject(slug: string): StaticPortfolioProject | undefined {
   return STATIC_PORTFOLIO_PROJECTS.find((p) => p.slug === slug);
