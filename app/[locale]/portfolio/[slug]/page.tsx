@@ -214,6 +214,19 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               keywords: staticProject!.keywords?.join(', '),
               genre: staticProject!.location,
               about: staticProject!.stack?.join(', '),
+              ...(staticProject!.video
+                ? {
+                    video: {
+                      '@type': 'VideoObject',
+                      name: staticProject!.video.title,
+                      description: staticProject!.seo_description || staticProject!.short_description,
+                      thumbnailUrl: `https://www.perrinehuon.com${staticProject!.video.poster}`,
+                      contentUrl: `https://www.perrinehuon.com${staticProject!.video.src}`,
+                      uploadDate: staticProject!.published_at,
+                      duration: staticProject!.video.duration,
+                    },
+                  }
+                : {}),
               ...(staticProject!.testimonial
                 ? {
                     review: {
@@ -299,6 +312,32 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           </div>
         </div>
       </section>
+
+      {/* Vidéo de démonstration (statique uniquement) */}
+      {isStatic && staticProject!.video && (
+        <section className="pt-12 lg:pt-16">
+          <div className="container mx-auto px-4 max-w-5xl">
+            <h2 className="text-3xl lg:text-4xl font-bold text-primary mb-8 text-center">
+              La démo en vidéo
+            </h2>
+            <div className="overflow-hidden rounded-sketch-xl border-2 border-primary/10 bg-black shadow-lg">
+              <video
+                className="block w-full aspect-video"
+                src={staticProject!.video.src}
+                poster={staticProject!.video.poster}
+                title={staticProject!.video.title}
+                aria-label={staticProject!.video.title}
+                autoPlay
+                muted
+                loop
+                controls
+                playsInline
+                preload="auto"
+              />
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Informations du projet */}
       <section className="py-16 lg:py-20">
